@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sunrise Tuition Centre</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Tuition School Manager</p>
+          <h1>Sunrise Tuition Centre</h1>
+        </div>
+      </header>
+
+      <main>
+        <section class="summary-grid" id="summary-grid"></section>
+
+        <nav class="tabs" aria-label="Sections">
+          <button class="tab active" data-tab="classes">Classes</button>
+          <button class="tab" data-tab="teachers">Teachers</button>
+          <button class="tab" data-tab="students">Students</button>
+        </nav>
+
+        <section id="classes-section" class="panel active-panel">
+          <div class="panel-header">
+            <h2>Classes</h2>
+            <button class="primary" data-form="class-form">Add class</button>
+          </div>
+          <div class="toolbar">
+            <input id="class-search" type="search" placeholder="Search classes" />
+          </div>
+          <div id="class-list" class="card-grid"></div>
+        </section>
+
+        <section id="teachers-section" class="panel">
+          <div class="panel-header">
+            <h2>Teachers</h2>
+            <button class="primary" data-form="teacher-form">Add teacher</button>
+          </div>
+          <div class="toolbar">
+            <input id="teacher-search" type="search" placeholder="Search teachers" />
+          </div>
+          <div id="teacher-list" class="card-grid"></div>
+        </section>
+
+        <section id="students-section" class="panel">
+          <div class="panel-header">
+            <h2>Students</h2>
+            <button class="primary" data-form="student-form">Add student</button>
+          </div>
+          <div class="toolbar">
+            <input id="student-search" type="search" placeholder="Search students" />
+            <select id="student-class-filter">
+              <option value="">All classes</option>
+            </select>
+          </div>
+          <div id="student-list" class="card-grid"></div>
+        </section>
+      </main>
+    </div>
+
+    <template id="class-form-template">
+      <form class="entity-form" data-kind="class">
+        <h3>Add / Edit Class</h3>
+        <div class="fields">
+          <label>Class code<input name="class_code" required /></label>
+          <label>Class name<input name="class_name" required /></label>
+          <label>Subjects<input name="subjects" /></label>
+          <label>Schedule days<input name="schedule_days" /></label>
+          <label>Schedule time<input name="schedule_time" /></label>
+          <label>Room<input name="room" /></label>
+          <label>Teacher
+            <select name="teacher_id">
+              <option value="">Unassigned</option>
+            </select>
+          </label>
+          <label>Status
+            <select name="status">
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="primary">Save</button>
+          <button type="button" class="ghost close-modal">Cancel</button>
+        </div>
+      </form>
+    </template>
+
+    <template id="teacher-form-template">
+      <form class="entity-form" data-kind="teacher">
+        <h3>Add / Edit Teacher</h3>
+        <div class="fields">
+          <label>Teacher code<input name="teacher_code" required /></label>
+          <label>Full name<input name="full_name" required /></label>
+          <label>Email<input type="email" name="email" /></label>
+          <label>Phone<input name="phone" /></label>
+          <label>Specialty<input name="subject_specialty" required /></label>
+          <label>Class
+            <select name="class_id">
+              <option value="">Unassigned</option>
+            </select>
+          </label>
+          <label>Join date<input type="date" name="join_date" /></label>
+          <label>Status
+            <select name="status">
+              <option value="Active">Active</option>
+              <option value="On Leave">On Leave</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="primary">Save</button>
+          <button type="button" class="ghost close-modal">Cancel</button>
+        </div>
+      </form>
+    </template>
+
+    <template id="student-form-template">
+      <form class="entity-form" data-kind="student">
+        <h3>Add / Edit Student</h3>
+        <div class="fields">
+          <label>Student code<input name="student_code" required /></label>
+          <label>Full name<input name="full_name" required /></label>
+          <label>Gender
+            <select name="gender">
+              <option value="Female">Female</option>
+              <option value="Male">Male</option>
+              <option value="Other">Other</option>
+            </select>
+          </label>
+          <label>Age<input type="number" name="age" min="3" max="18" /></label>
+          <label>Class
+            <select name="class_id" required>
+              <option value="">Select class</option>
+            </select>
+          </label>
+          <label>Guardian name<input name="guardian_name" /></label>
+          <label>Guardian phone<input name="guardian_phone" /></label>
+          <label>Guardian email<input type="email" name="guardian_email" /></label>
+          <label>Enrolment date<input type="date" name="enrolment_date" /></label>
+          <label>Status
+            <select name="status">
+              <option value="Active">Active</option>
+              <option value="Withdrawn">Withdrawn</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="primary">Save</button>
+          <button type="button" class="ghost close-modal">Cancel</button>
+        </div>
+      </form>
+    </template>
+
+    <div id="modal-root"></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
