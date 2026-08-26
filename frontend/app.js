@@ -19,6 +19,10 @@ const els = {
   studentClassFilter: document.getElementById('student-class-filter')
 };
 
+function sameId(left, right) {
+  return String(left ?? '') === String(right ?? '');
+}
+
 async function api(path, options = {}) {
   const response = await fetch(`${API_BASE}${path}`, {
     headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
@@ -69,7 +73,7 @@ function renderClassOptions() {
 function getFilteredStudents() {
   const search = document.getElementById('student-search').value.toLowerCase();
   return state.students.filter(student => {
-    const classMatches = !state.selectedClassId || Number(student.class_id) === Number(state.selectedClassId);
+    const classMatches = !state.selectedClassId || sameId(student.class_id, state.selectedClassId);
     const nameMatches = student.full_name.toLowerCase().includes(search) || student.student_code.toLowerCase().includes(search);
     return classMatches && nameMatches;
   });
@@ -81,7 +85,7 @@ function renderClasses() {
     item.class_name.toLowerCase().includes(searchTerm) || item.class_code.toLowerCase().includes(searchTerm)
   );
   els.classList.innerHTML = filtered.length ? filtered.map(item => {
-    const teacher = state.teachers.find(t => Number(t.id) === Number(item.teacher_id));
+    const teacher = state.teachers.find(t => sameId(t.id, item.teacher_id));
     return `
       <article class="card">
         <span class="badge">${item.status}</span>
@@ -105,7 +109,7 @@ function renderTeachers() {
     item.full_name.toLowerCase().includes(searchTerm) || item.teacher_code.toLowerCase().includes(searchTerm)
   );
   els.teacherList.innerHTML = filtered.length ? filtered.map(item => {
-    const assignedClass = state.classes.find(c => Number(c.id) === Number(item.class_id));
+    const assignedClass = state.classes.find(c => sameId(c.id, item.class_id));
     return `
       <article class="card">
         <span class="badge">${item.status}</span>
@@ -125,7 +129,7 @@ function renderTeachers() {
 function renderStudents() {
   const filtered = getFilteredStudents();
   els.studentList.innerHTML = filtered.length ? filtered.map(item => {
-    const classItem = state.classes.find(c => Number(c.id) === Number(item.class_id));
+    const classItem = state.classes.find(c => sameId(c.id, item.class_id));
     return `
       <article class="card">
         <span class="badge">${item.status}</span>
@@ -190,13 +194,13 @@ function attachEventHandlers() {
         alert(error.message);
       }
     }
-    if (action === 'edit-class') openModal('class', state.classes.find(c => Number(c.id) === Number(id)));
-    if (action === 'edit-teacher') openModal('teacher', state.teachers.find(t => Number(t.id) === Number(id)));
-    if (action === 'edit-student') openModal('student', state.students.find(s => Number(s.id) === Number(id)));
+    if (action === 'edit-class') openModal('class', state.classes.find(c => sameId(c.id, id)));
+    if (action === 'edit-teacher') openModal('teacher', state.teachers.find(t => sameId(t.id, id)));
+    if (action === 'edit-student') openModal('student', state.students.find(s => sameId(s.id, id)));
     if (action === 'view-class') {
-      const item = state.classes.find(c => Number(c.id) === Number(id));
+      const item = state.classes.find(c => sameId(c.id, id));
       if (!item) return;
-      alert(`${item.class_name} (${item.class_code})\nTeacher: ${state.teachers.find(t => Number(t.id) === Number(item.teacher_id))?.full_name || 'Unassigned'}\nStudents: ${state.students.filter(s => Number(s.class_id) === Number(item.id)).length}`);
+      alert(`${item.class_name} (${item.class_code})\nTeacher: ${state.teachers.find(t => sameId(t.id, item.teacher_id))?.full_name || 'Unassigned'}\nStudents: ${state.students.filter(s => sameId(s.class_id, item.id)).length}`);
     }
   });
 
@@ -253,10 +257,10 @@ function openModal(kind, item = null) {
       classSelect.innerHTML = ['<option value="">Select class</option>'].concat(state.classes.map(c => `<option value="${c.id}">${c.class_name}</option>`)).join('');
       if (item && item.class_id) classSelect.value = String(item.class_id);
       classSelect.addEventListener('change', () => {
-        const selectedClass = state.classes.find(c => Number(c.id) === Number(classSelect.value));
+        const selectedClass = state.classes.find(c => sameId(c.id, classSelect.value));
         const codeField = form.elements.namedItem('student_code');
         if (!selectedClass || item || !codeField) return;
-        const nextNumber = state.students.filter(student => Number(student.class_id) === Number(selectedClass.id)).length + 1;
+        const nextNumber = state.students.filter(student => sameId(student.class_id, selectedClass.id)).length + 1;
         codeField.value = `${selectedClass.class_code}-student${String(nextNumber).padStart(2, '0')}`;
       });
     }
@@ -286,7 +290,7 @@ function openModal(kind, item = null) {
       } catch (error) { alert(error.message); }
     }
     if (kind === 'student') {
-      formData.class_id = Number(formData.class_id);
+      formData.class_id = formData.class_id || null;
       formData.id = item ? item.id : undefined;
       try {
         if (item) await api(`/api/students/${item.id}`, { method: 'PUT', body: JSON.stringify(formData) });
