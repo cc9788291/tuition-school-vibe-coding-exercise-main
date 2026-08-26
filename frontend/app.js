@@ -301,6 +301,7 @@ function openModal(kind, item = null) {
     }
     if (kind === 'student') {
       formData.class_id = formData.class_id || null;
+      formData.enrolment_date = formData.enrolment_date || formData.enrollment_date || null;
       formData.id = item ? item.id : undefined;
       try {
         if (item) await api(`/api/students/${item.id}`, { method: 'PUT', body: JSON.stringify(formData) });
@@ -336,7 +337,10 @@ async function loadData() {
     ]);
     state.classes = classes;
     state.teachers = teachers;
-    state.students = students;
+    state.students = students.map(student => ({
+      ...student,
+      enrolment_date: student.enrolment_date || student.enrollment_date || ''
+    }));
     renderSummary();
     renderClasses();
     renderTeachers();
