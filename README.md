@@ -166,6 +166,15 @@ Live demo and recording are pending deployment to GitHub Pages and Render.
 | CORS_ORIGIN | GitHub Pages origin like https://<your-user>.github.io |
 | PORT | Render service port (typically auto-provided) |
 
+### Deploy the API to Render with Neon
+1. In Neon, create a PostgreSQL project and run `db/schema.sql`, followed by `db/seed.sql`, in the SQL editor.
+2. In Render, create a **Web Service** from this GitHub repository.
+3. Set **Root Directory** to `api`, **Build Command** to `npm install`, and **Start Command** to `npm start`.
+4. Add `DATABASE_URL` using Neon’s pooled connection string. Add `NODE_ENV=production` and set `CORS_ORIGIN` to the deployed frontend URL.
+5. Deploy and test `https://YOUR-SERVICE.onrender.com/api/health`; it should return `{ "status": "ok" }`.
+
+Do not commit the Neon connection string. Keep it only in Render environment variables.
+
 ### Steps followed
 1. Create the frontend and API scaffold in the repo.
 2. Define schema and seed data in the database folder.

@@ -2,9 +2,12 @@
   "name": "sunrise-tuition-centre-api",
   "version": "1.0.0",
   "description": "REST API for the Sunrise Tuition Centre app",
-  "main": "server.js",
+  "main": "server-neon.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node server.js"
+    "start": "node server-neon.js",
+    "dev": "node server-neon.js"
+  },
+  "dependencies": {
+    "pg": "^8.23.0"
   }
 }

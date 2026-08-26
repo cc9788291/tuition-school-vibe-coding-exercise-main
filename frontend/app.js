@@ -1,4 +1,4 @@
-const API_BASE = 'http://localhost:3001';
+const API_BASE = 'https://tuition-school-vibe-coding-exercise-main-8hl2.onrender.com/';
 
 const state = {
   classes: [],
