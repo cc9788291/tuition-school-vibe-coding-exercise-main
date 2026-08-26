@@ -27,6 +27,10 @@ function dateOnly(value) {
   return value ? String(value).slice(0, 10) : '';
 }
 
+function today() {
+  return new Date().toISOString().slice(0, 10);
+}
+
 function enrollmentDate(item) {
   return item.enrolment_date || item.enrollment_date || '';
 }
@@ -262,6 +266,8 @@ function openModal(kind, item = null) {
         const field = form.elements.namedItem(key);
         if (field) field.value = ['enrolment_date', 'enrollment_date'].includes(key) ? dateOnly(value) : value ?? '';
       });
+    } else {
+      form.elements.namedItem('enrolment_date').value = today();
     }
     if (classSelect) {
       classSelect.innerHTML = ['<option value="">Select class</option>'].concat(state.classes.map(c => `<option value="${c.id}">${c.class_name}</option>`)).join('');
