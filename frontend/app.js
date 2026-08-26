@@ -23,6 +23,10 @@ function sameId(left, right) {
   return String(left ?? '') === String(right ?? '');
 }
 
+function dateOnly(value) {
+  return value ? String(value).slice(0, 10) : '';
+}
+
 async function api(path, options = {}) {
   const response = await fetch(`${API_BASE}${path}`, {
     headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
@@ -116,6 +120,7 @@ function renderTeachers() {
         <h3>${item.full_name} (${item.teacher_code})</h3>
         <p><strong>Specialty:</strong> ${item.subject_specialty}</p>
         <p><strong>Class:</strong> ${assignedClass ? assignedClass.class_name : 'Unassigned'}</p>
+        <p><strong>Join date:</strong> ${dateOnly(item.join_date) || '—'}</p>
         <p><strong>Email:</strong> ${item.email || '—'}</p>
         <div class="card-actions">
           <button class="ghost" data-action="edit-teacher" data-id="${item.id}">Edit</button>
@@ -136,6 +141,7 @@ function renderStudents() {
         <h3>${item.full_name}</h3>
         <p><strong>Code:</strong> ${item.student_code}</p>
         <p><strong>Class:</strong> ${classItem ? classItem.class_name : '—'}</p>
+        <p><strong>Enrolment date:</strong> ${dateOnly(item.enrolment_date) || '—'}</p>
         <p><strong>Guardian:</strong> ${item.guardian_name || '—'}</p>
         <div class="card-actions">
           <button class="ghost" data-action="edit-student" data-id="${item.id}">Edit</button>
@@ -224,7 +230,7 @@ function openModal(kind, item = null) {
     if (item) {
       Object.entries(item).forEach(([key, value]) => {
         const field = form.elements.namedItem(key);
-        if (field) field.value = value ?? '';
+        if (field) field.value = ['join_date', 'enrolment_date'].includes(key) ? dateOnly(value) : value ?? '';
       });
     }
     if (teacherSelect) {
@@ -237,7 +243,7 @@ function openModal(kind, item = null) {
     if (item) {
       Object.entries(item).forEach(([key, value]) => {
         const field = form.elements.namedItem(key);
-        if (field) field.value = value ?? '';
+        if (field) field.value = ['join_date', 'enrolment_date'].includes(key) ? dateOnly(value) : value ?? '';
       });
     }
     if (classSelect) {
