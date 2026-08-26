@@ -85,7 +85,7 @@ function renderClasses() {
     item.class_name.toLowerCase().includes(searchTerm) || item.class_code.toLowerCase().includes(searchTerm)
   );
   els.classList.innerHTML = filtered.length ? filtered.map(item => {
-    const teacher = state.teachers.find(t => sameId(t.id, item.teacher_id));
+    const teacher = item.teacher_name ? { full_name: item.teacher_name } : state.teachers.find(t => sameId(t.id, item.teacher_id));
     return `
       <article class="card">
         <span class="badge">${item.status}</span>

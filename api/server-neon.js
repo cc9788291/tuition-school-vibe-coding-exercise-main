@@ -10,6 +10,7 @@ const columns = {
   teachers: 'teacher_id AS id, teacher_code, full_name, email, phone, subject_specialty, class_id, join_date, status',
   students: 'student_id AS id, student_code, full_name, gender, age, class_id, guardian_name, guardian_phone, guardian_email, enrolment_date, status'
 };
+const classColumns = `${columns.classes}, teachers.full_name AS teacher_name`;
 const keys = { classes: 'class_id', teachers: 'teacher_id', students: 'student_id' };
 
 function sendJson(res, status, payload) {
@@ -39,12 +40,16 @@ function id(type) { return `${type[0].toUpperCase()}-${randomUUID()}`; }
 
 async function list(type, classId) {
   const filter = type === 'students' && classId ? ' WHERE class_id = $1' : '';
-  const result = await pool.query(`SELECT ${columns[type]} FROM ${type}${filter} ORDER BY ${keys[type]}`, classId ? [classId] : []);
+  const select = type === 'classes' ? classColumns : columns[type];
+  const join = type === 'classes' ? ' LEFT JOIN teachers ON classes.teacher_id = teachers.teacher_id' : '';
+  const result = await pool.query(`SELECT ${select} FROM ${type}${join}${filter} ORDER BY ${keys[type]}`, classId ? [classId] : []);
   return result.rows;
 }
 
 async function get(type, recordId) {
-  const result = await pool.query(`SELECT ${columns[type]} FROM ${type} WHERE ${keys[type]} = $1`, [recordId]);
+  const select = type === 'classes' ? classColumns : columns[type];
+  const join = type === 'classes' ? ' LEFT JOIN teachers ON classes.teacher_id = teachers.teacher_id' : '';
+  const result = await pool.query(`SELECT ${select} FROM ${type}${join} WHERE ${keys[type]} = $1`, [recordId]);
   return result.rows[0];
 }
 
