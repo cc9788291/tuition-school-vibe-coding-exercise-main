@@ -27,6 +27,10 @@ function dateOnly(value) {
   return value ? String(value).slice(0, 10) : '';
 }
 
+function enrollmentDate(item) {
+  return item.enrolment_date || item.enrollment_date || '';
+}
+
 async function api(path, options = {}) {
   const response = await fetch(`${API_BASE}${path}`, {
     headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
@@ -141,7 +145,7 @@ function renderStudents() {
         <h3>${item.full_name}</h3>
         <p><strong>Code:</strong> ${item.student_code}</p>
         <p><strong>Class:</strong> ${classItem ? classItem.class_name : '—'}</p>
-        <p><strong>Enrolment date:</strong> ${dateOnly(item.enrolment_date) || '—'}</p>
+        <p><strong>Enrollment date:</strong> ${dateOnly(enrollmentDate(item)) || '—'}</p>
         <p><strong>Guardian:</strong> ${item.guardian_name || '—'}</p>
         <div class="card-actions">
           <button class="ghost" data-action="edit-student" data-id="${item.id}">Edit</button>
@@ -230,7 +234,7 @@ function openModal(kind, item = null) {
     if (item) {
       Object.entries(item).forEach(([key, value]) => {
         const field = form.elements.namedItem(key);
-        if (field) field.value = ['join_date', 'enrolment_date'].includes(key) ? dateOnly(value) : value ?? '';
+        if (field) field.value = ['join_date', 'enrolment_date', 'enrollment_date'].includes(key) ? dateOnly(value) : value ?? '';
       });
     }
     if (teacherSelect) {
@@ -256,7 +260,7 @@ function openModal(kind, item = null) {
     if (item) {
       Object.entries(item).forEach(([key, value]) => {
         const field = form.elements.namedItem(key);
-        if (field) field.value = value ?? '';
+        if (field) field.value = ['enrolment_date', 'enrollment_date'].includes(key) ? dateOnly(value) : value ?? '';
       });
     }
     if (classSelect) {
